@@ -25,25 +25,26 @@ already here from the starter; keep them accurate as you change things.
 | --- | --- | --- |
 | cell | one square of the grid | `Vector2i` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
-| tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
+| tick | one step of the rules; the crew moves one cell | `Session.tick()`, `Crew.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
-| _word_ | _meaning_ | _where_ |
+| Crew | the whole crew; Olimar, Oatchi, and the Pikmin | Crew in core/crew.gd |
+| Pellet | the collectables that spawn pikmin, growing the size of the crew  | Pellet in core/pellet.gd |
+| Segment Color | the color assigned to each pikmin (an individual segement of the crew)  | segment_colors in app/main.gd |
 
 ## Where things live
 
-_Where do the rules live, where does drawing happen, and how does an event get from
-one to the other in your project?_
+Rules live inside the core directory. session.gd manages the game state, collision, pellet management, growth, and scoring. crew.gd manages the crew's movement, direction, and body. board.gd builds the environment. kit.gd determines the orientation of the models
+
+Visuals live inside the app directiory. main.gd passes player input to Session which updates the gamestate and passes back the information to main.gd which redraws the entities
 
 ## Adding a tile kind
 
-_The steps a teammate would follow, naming your actual files._
+You can add new tiles to Board.TILES in core/board.gd then create a build function in tools/build_art.py. Then run deno task art and deno task kit to inspect the new asset
 
 ## Patterns, and what they bought us
 
-_Each pattern you used on purpose, where it is, and what it made easier (or harder).
-Where a SOLID principle explains why it helped (for example, open/closed: a new tile
-kind or powerup is added, not edited in), say which one._
+Flyweight pattern in app/main.gd by sharing meshes between multiple MeshInstance3D objects (red pikmin, blue pikmin, yellow pikmin). This helps prevent duplication 
 
 ## One idea we carried over
 
@@ -51,10 +52,9 @@ _Pick one idea you used earlier this quarter in TypeScript (for example a Comman
 a core kept apart from the framework, data-driven content, or a boundary gate) and
 describe its transfer at three levels:_
 
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
-- _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
-  TypeScript (what got easier, what got harder, what we had to give up)._
+When concerns such rules or a renderer are interwoven meaning that they know of each others existence and what they do, testing and modifying aspects of them become more complex. For example changing the presentation might affect the rules and vice versa.
+Separation of logic and presentation is something we did in previous projects that we brought to this project as well. We keep all rules inside the core directory and the presentation inside the app directory. 
+These separations can be seen in our separation of folders, modules, and classes. 
 
 ## Sources we relied on
 
@@ -63,4 +63,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| Array.pick_random() for selecting random items from an array | https://docs.godotengine.org/en/4.7/classes/class_array.html?utm_source=chatgpt.com#class-array-method-pick-random | We used this to randomly assign pikmin to the body upon growing |
