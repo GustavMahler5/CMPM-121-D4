@@ -19,6 +19,7 @@ var camera := Camera3D.new()
 var food := MeshInstance3D.new()
 var hud := CanvasLayer.new()
 var score_label := Label.new()
+var state_label := Label.new()
 var _clock := 0.0
 
 
@@ -30,16 +31,25 @@ func _ready() -> void:
 	add_child(food)
 	_draw_food()
 	add_child(hud)
-	add_child(score_label)
+	hud.add_child(score_label)
+	hud.add_child(state_label)
 	score_label.position = Vector2(20, 20)
+	state_label.position = Vector2(500, 500)
 	_draw_score()
+	_draw_state()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
-			session.dragon.turn(DIRECTIONS[action])
+			session.handle_event(DIRECTIONS[action])
+
+	if event is InputEventKey && event.keycode == KEY_R:
+		if session.current_state != session.GameState.END:
+			return
+		_restart()
+		return
 
 
 func _process(delta: float) -> void:
@@ -50,7 +60,17 @@ func _process(delta: float) -> void:
 		_draw_dragon()
 		_draw_food()
 		_draw_score()
+		_draw_state()
 	_follow(delta)
+
+
+func _restart() -> void:
+	session = Session.new(GRID)
+	_clock = 0
+	_draw_dragon()
+	_draw_food()
+	_draw_score()
+	_draw_state()
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
@@ -92,6 +112,16 @@ func _draw_food() -> void:
 
 func _draw_score() -> void:
 	score_label.text = "Score: " + str(session.score)
+
+
+func _draw_state() -> void:
+	match session.current_state:
+		session.GameState.WAITING:
+			state_label.text = "Move to start"
+		session.GameState.PLAYING:
+			state_label.text = ""
+		session.GameState.END:
+			state_label.text = "Score: " + str(session.score) + "\nPress R to Restart"
 
 
 func _center(cell: Vector2i) -> Vector3:

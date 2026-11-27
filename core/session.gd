@@ -4,6 +4,11 @@
 class_name Session
 extends RefCounted
 
+enum GameState { WAITING, PLAYING, END }
+enum CollisionType { NONE, FOOD, SOLID }
+
+var current_state := GameState.WAITING
+
 var board: Board
 var dragon: Dragon
 var food: Food
@@ -18,6 +23,18 @@ func _init(grid_size: Vector2i, my_seed := 121) -> void:
 	rng.seed = my_seed
 	score = 0
 	spawn_food()
+
+
+func handle_event(direction: Vector2i) -> void:
+	match current_state:
+		GameState.WAITING:
+			current_state = GameState.PLAYING
+		GameState.PLAYING:
+			pass
+		GameState.END:
+			return
+
+	dragon.turn(direction)
 
 
 func is_occupied(cell: Vector2i) -> bool:
@@ -36,13 +53,35 @@ func spawn_food() -> void:
 			return
 
 
+func check_collision() -> CollisionType:
+	var head_position := dragon.body[0]
+	var body_no_head := dragon.body.slice(1)
+	if board.is_solid(head_position) || body_no_head.has(head_position):
+		return CollisionType.SOLID
+	if head_position == food.position:
+		return CollisionType.FOOD
+
+	return CollisionType.NONE
+
+
+func handle_collision(collision: CollisionType, tail: Vector2i) -> void:
+	match collision:
+		CollisionType.NONE:
+			return
+		CollisionType.FOOD:
+			dragon.grow(tail)
+			score += 1
+			spawn_food()
+		CollisionType.SOLID:
+			current_state = GameState.END
+
+
 ## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
 ## own body and with solid tiles (board.is_solid). Each needs the dragon and something
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
+	if current_state != GameState.PLAYING:
+		return
 	var tail: Vector2i = dragon.body.back()
 	dragon.tick()
-	if dragon.body[0] == food.position:
-		dragon.grow(tail)
-		score += 1
-		spawn_food()
+	handle_collision(check_collision(), tail)
