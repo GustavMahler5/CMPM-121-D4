@@ -27,6 +27,10 @@ func turn(direction: Vector2i) -> void:
 	_turns.append(direction)
 
 
+func grow(tail: Vector2i) -> void:
+	body.append(tail)
+
+
 ## Advance one cell, taking the next queued turn first. Wrapping around the grid is a
 ## placeholder: once Session ends the run at solid tiles, the dragon never reaches an edge.
 func tick() -> void:

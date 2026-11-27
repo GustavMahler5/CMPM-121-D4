@@ -16,6 +16,9 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
+var food := MeshInstance3D.new()
+var hud := CanvasLayer.new()
+var score_label := Label.new()
 var _clock := 0.0
 
 
@@ -23,6 +26,13 @@ func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
 	_draw_dragon()
+	food.mesh = meshes["food"]
+	add_child(food)
+	_draw_food()
+	add_child(hud)
+	add_child(score_label)
+	score_label.position = Vector2(20, 20)
+	_draw_score()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,6 +48,8 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
+		_draw_food()
+		_draw_score()
 	_follow(delta)
 
 
@@ -71,6 +83,15 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
+
+
+func _draw_food() -> void:
+	var cell := session.food.position
+	food.position = _center(cell)
+
+
+func _draw_score() -> void:
+	score_label.text = "Score: " + str(session.score)
 
 
 func _center(cell: Vector2i) -> Vector3:

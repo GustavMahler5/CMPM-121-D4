@@ -6,15 +6,43 @@ extends RefCounted
 
 var board: Board
 var dragon: Dragon
+var food: Food
+var rng: RandomNumberGenerator
+var score: int
 
 
-func _init(grid_size: Vector2i) -> void:
+func _init(grid_size: Vector2i, my_seed := 121) -> void:
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
+	rng = RandomNumberGenerator.new()
+	rng.seed = my_seed
+	score = 0
+	spawn_food()
+
+
+func is_occupied(cell: Vector2i) -> bool:
+	return board.is_solid(cell) || dragon.body.has(cell)
+
+
+func get_random_cell(x_from: int, x_to: int, y_from: int, y_to: int) -> Vector2i:
+	return Vector2i(rng.randi_range(x_from, x_to), rng.randi_range(y_from, y_to))
+
+
+func spawn_food() -> void:
+	while true:
+		var try_cell = get_random_cell(1, board.size.x - 2, 1, board.size.y - 2)
+		if !is_occupied(try_cell):
+			food = Food.new(try_cell)
+			return
 
 
 ## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
 ## own body and with solid tiles (board.is_solid). Each needs the dragon and something
 ## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
+	var tail: Vector2i = dragon.body.back()
 	dragon.tick()
+	if dragon.body[0] == food.position:
+		dragon.grow(tail)
+		score += 1
+		spawn_food()

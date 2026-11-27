@@ -123,6 +123,20 @@ def voxels(bm, layers, below_ground=0):
                     face.material_index = PALETTE[char]
 
 
+def build_food(bm):
+    voxels(bm, ["""
+        ....
+        .oo.
+        .oo.
+        ....
+        """, """
+        ....
+        .oo.
+        .oo.
+        ....
+        """])
+
+
 def build_head(bm):
     voxels(bm, ["""
         .##.
@@ -202,6 +216,9 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
     "floor": build_floor,
     "wall": build_wall,
 }
+ITEMS = {
+    "food": build_food
+}
 
 
 # --- Objects and layout ---------------------------------------------------------
@@ -237,7 +254,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES]):
+    for row, registry in enumerate([PIECES, TILES, ITEMS]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 
