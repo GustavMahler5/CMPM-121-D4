@@ -11,6 +11,8 @@ const DIRECTIONS := {
 	"ui_left": Vector2i.LEFT,
 	"ui_right": Vector2i.RIGHT,
 }
+const PIKMIN_COLORS := ["pikmin_red", "pikmin_blue", "pikmin_yellow"]
+var segment_colors: Array[String] = []
 
 var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
@@ -67,6 +69,7 @@ func _process(delta: float) -> void:
 func _restart() -> void:
 	session = Session.new(GRID)
 	_clock = 0
+	segment_colors.clear()
 	_draw_dragon()
 	_draw_food()
 	_draw_score()
@@ -89,6 +92,9 @@ func _follow(delta: float) -> void:
 
 func _draw_dragon() -> void:
 	var body := session.dragon.body
+	while segment_colors.size() < body.size():
+		var rand_color = PIKMIN_COLORS.pick_random()
+		segment_colors.append(rand_color)
 	while segments.size() < body.size():
 		var segment := MeshInstance3D.new()
 		add_child(segment)
@@ -100,9 +106,12 @@ func _draw_dragon() -> void:
 		if not segment.visible:
 			continue
 		var cell := body[i]
-		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
+		if placed[i][0] == Kit.Piece.STRAIGHT || placed[i][0] == Kit.Piece.TURN:
+			segment.mesh = meshes[segment_colors[i]]
+		else:
+			segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
-		segment.rotation.y = placed[i][1] * PI / 2
+		segment.rotation.y = placed[i][2]
 
 
 func _draw_food() -> void:

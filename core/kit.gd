@@ -57,5 +57,10 @@ static func layout(body: Array[Vector2i]) -> Array:
 			sides = [toward_head]
 		elif toward_head == -toward_tail:
 			piece = Piece.STRAIGHT
-		placed.append([piece, quarter_turns(piece, sides)])
+		var angle = facing_angle(toward_head - toward_tail)
+		placed.append([piece, quarter_turns(piece, sides), angle])
 	return placed
+
+
+static func facing_angle(direction: Vector2i) -> float:
+	return atan2(-direction.x, -direction.y)

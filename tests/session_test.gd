@@ -105,4 +105,3 @@ func test_near_tail_collision_is_safe() -> void:
 	session.dragon.heading = Vector2i.UP
 	session.tick()
 	assert_eq(session.current_state, session.GameState.PLAYING)
-

@@ -5,7 +5,7 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 ## Target
 
-The creature we will be depicting is a 
+We will be depicting Captain Olimar, Oatchi, and the Pikmin that they collect and lead
 
 ## Menu choices
 
