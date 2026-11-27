@@ -261,7 +261,7 @@ def build_yellow_pikmin(bm):
     build_pikmin(bm, color="3")
     
 
-def build_food(bm):
+def build_pellet(bm):
     voxels(bm, ["""
         ........
         ..####..
@@ -565,7 +565,7 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
     "wall": build_wall,
 }
 ITEMS = {
-    "food": build_food
+    "pellet": build_pellet
 }
 
 

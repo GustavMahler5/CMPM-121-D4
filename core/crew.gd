@@ -1,5 +1,5 @@
-## The dragon's rules on the grid: no Nodes, no engine callbacks, testable headless.
-class_name Dragon
+## The crew's rules on the grid: no Nodes, no engine callbacks, testable headless.
+class_name Crew
 extends RefCounted
 
 const MAX_QUEUED_TURNS := 2
@@ -32,7 +32,7 @@ func grow(tail: Vector2i) -> void:
 
 
 ## Advance one cell, taking the next queued turn first. Wrapping around the grid is a
-## placeholder: once Session ends the run at solid tiles, the dragon never reaches an edge.
+## placeholder: once Session ends the run at solid tiles, the crew never reaches an edge.
 func tick() -> void:
 	if not _turns.is_empty():
 		heading = _turns.pop_front()

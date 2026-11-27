@@ -1,4 +1,4 @@
-class_name Food
+class_name Pellet
 extends RefCounted
 
 var position: Vector2i

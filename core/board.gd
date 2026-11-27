@@ -1,4 +1,4 @@
-## The ground the dragon moves over: one tile kind per cell (Type Object).
+## The ground the crew moves over: one tile kind per cell (Type Object).
 ## Rules ask what a kind means, never which kind it is, so a new kind is a new
 ## row in TILES plus a piece of the same name in tools/build_art.py.
 class_name Board

@@ -1,4 +1,4 @@
-## Which dragon piece goes in each body cell, and how many quarter turns it needs.
+## Which crew piece goes in each body cell, and how many quarter turns it needs.
 ## Directions are grid steps: Vector2i.UP is (0, -1), away from the camera.
 class_name Kit
 extends RefCounted

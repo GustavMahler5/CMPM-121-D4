@@ -2,7 +2,7 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
+const GRID := Vector2i(48, 48)  # your call: bigger grids make the crew feel finer
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
@@ -18,7 +18,7 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
-var food := MeshInstance3D.new()
+var pellet := MeshInstance3D.new()
 var hud := CanvasLayer.new()
 var score_label := Label.new()
 var state_label := Label.new()
@@ -28,10 +28,10 @@ var _clock := 0.0
 func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
-	_draw_dragon()
-	food.mesh = meshes["food"]
-	add_child(food)
-	_draw_food()
+	_draw_crew()
+	pellet.mesh = meshes["pellet"]
+	add_child(pellet)
+	_draw_pellet()
 	add_child(hud)
 	hud.add_child(score_label)
 	hud.add_child(state_label)
@@ -59,8 +59,8 @@ func _process(delta: float) -> void:
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
 		session.tick()
-		_draw_dragon()
-		_draw_food()
+		_draw_crew()
+		_draw_pellet()
 		_draw_score()
 		_draw_state()
 	_follow(delta)
@@ -70,8 +70,8 @@ func _restart() -> void:
 	session = Session.new(GRID)
 	_clock = 0
 	segment_colors.clear()
-	_draw_dragon()
-	_draw_food()
+	_draw_crew()
+	_draw_pellet()
 	_draw_score()
 	_draw_state()
 
@@ -80,18 +80,18 @@ func _restart() -> void:
 func _build_stage() -> void:
 	add_child(Stage.new(session.board.tiles, meshes))
 	add_child(camera)
-	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	camera.position = _center(session.crew.body[0]) + CAMERA_OFFSET
 
 
-## Ease toward the head each frame, so the camera glides while the dragon steps.
+## Ease toward the head each frame, so the camera glides while the crew steps.
 func _follow(delta: float) -> void:
-	var target := _center(session.dragon.body[0]) + CAMERA_OFFSET
+	var target := _center(session.crew.body[0]) + CAMERA_OFFSET
 	camera.position = camera.position.lerp(target, 1 - exp(-3 * delta))
 	camera.look_at(camera.position - CAMERA_OFFSET)
 
 
-func _draw_dragon() -> void:
-	var body := session.dragon.body
+func _draw_crew() -> void:
+	var body := session.crew.body
 	while segment_colors.size() < body.size():
 		var rand_color = PIKMIN_COLORS.pick_random()
 		segment_colors.append(rand_color)
@@ -114,9 +114,9 @@ func _draw_dragon() -> void:
 		segment.rotation.y = placed[i][2]
 
 
-func _draw_food() -> void:
-	var cell := session.food.position
-	food.position = _center(cell)
+func _draw_pellet() -> void:
+	var cell := session.pellet.position
+	pellet.position = _center(cell)
 
 
 func _draw_score() -> void:
