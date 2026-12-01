@@ -3,6 +3,7 @@ class_name Crew
 extends RefCounted
 
 const MAX_QUEUED_TURNS := 2
+const MIN_LENGTH := 4
 
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first
@@ -30,6 +31,12 @@ func turn(direction: Vector2i) -> void:
 
 func grow(tail: Vector2i) -> void:
 	body.append(tail)
+
+
+func shrink(count: int) -> void:
+	for _i in count:
+		if body.size() > MIN_LENGTH:
+			body.pop_back()
 
 
 ## Advance one cell, taking the next queued turn first. Wrapping around the grid is a

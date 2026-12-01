@@ -22,6 +22,7 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var pellet := MeshInstance3D.new()
+var powerup_view := MeshInstance3D.new()
 var hud := CanvasLayer.new()
 var score_label := Label.new()
 var state_label := Label.new()
@@ -33,6 +34,7 @@ func _ready() -> void:
 	add_child(camera)
 	pellet.mesh = meshes["pellet"]
 	add_child(pellet)
+	add_child(powerup_view)
 	add_child(hud)
 	hud.add_child(score_label)
 	hud.add_child(state_label)
@@ -56,8 +58,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	while _clock >= TICK_SECONDS:
-		_clock -= TICK_SECONDS
+	while _clock >= TICK_SECONDS * session.tick_scale():
+		_clock -= TICK_SECONDS * session.tick_scale()
 		session.tick()
 		_draw_crew()
 		_draw_pellet()
@@ -121,11 +123,20 @@ func _draw_pellet() -> void:
 	pellet.position = _center(cell)
 
 
+func _draw_powerup() -> void:
+	powerup_view.visible = session.powerup != null
+	if session.powerup:
+		powerup_view.mesh = meshes.get(session.powerup.kind())
+		powerup_view.position = _center(session.powerup.position)
+
+
 func _draw_score() -> void:
 	score_label.text = (
 		"Level %d/%d   Pellets: %d/%d"
 		% [level_index + 1, LEVELS.size(), session.score, PELLET_GOAL]
 	)
+	for p in session.active:
+		score_label.text += "\n%s: %d" % [p.kind(), p.ticks_left]
 
 
 func _draw_state() -> void:
