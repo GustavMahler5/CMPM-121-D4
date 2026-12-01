@@ -2,7 +2,6 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the crew feel finer
 const TICK_SECONDS := 0.1
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
@@ -12,9 +11,13 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 const PIKMIN_COLORS := ["pikmin_red", "pikmin_blue", "pikmin_yellow"]
-var segment_colors: Array[String] = []
+const LEVELS := ["res://levels/garden.txt", "res://levels/cave.txt", "res://levels/pond.txt"]
+const PELLET_GOAL := 10
 
-var session := Session.new(GRID)
+var segment_colors: Array[String] = []
+var session: Session
+var stage: Stage
+var level_index := 0
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
@@ -27,18 +30,15 @@ var _clock := 0.0
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
-	_build_stage()
-	_draw_crew()
+	add_child(camera)
 	pellet.mesh = meshes["pellet"]
 	add_child(pellet)
-	_draw_pellet()
 	add_child(hud)
 	hud.add_child(score_label)
 	hud.add_child(state_label)
 	score_label.position = Vector2(20, 20)
 	state_label.position = Vector2(500, 500)
-	_draw_score()
-	_draw_state()
+	_load_level(0)
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -46,12 +46,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			session.handle_event(DIRECTIONS[action])
-
-	if event is InputEventKey && event.keycode == KEY_R:
-		if session.current_state != session.GameState.END:
-			return
-		_restart()
-		return
+	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		if session.current_state == session.GameState.END:
+			_load_level(level_index)
+	if event.is_action_pressed("ui_accept"):
+		if session.current_state == session.GameState.CLEARED:
+			_load_level((level_index + 1) % LEVELS.size())
 
 
 func _process(delta: float) -> void:
@@ -66,21 +66,23 @@ func _process(delta: float) -> void:
 	_follow(delta)
 
 
-func _restart() -> void:
-	session = Session.new(GRID)
+func _load_level(index: int) -> void:
+	level_index = index
+	var level := Level.from_file(LEVELS[index])
+	for error in level.errors:
+		push_error(error)
+	session = Session.new(level.board.size, 121, level, PELLET_GOAL)
+	if stage:
+		stage.queue_free()
+	stage = Stage.new(session.board.tiles, meshes)
+	add_child(stage)
+	camera.position = _center(session.crew.body[0]) + CAMERA_OFFSET
 	_clock = 0
 	segment_colors.clear()
 	_draw_crew()
 	_draw_pellet()
 	_draw_score()
 	_draw_state()
-
-
-## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
-func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
-	camera.position = _center(session.crew.body[0]) + CAMERA_OFFSET
 
 
 ## Ease toward the head each frame, so the camera glides while the crew steps.
@@ -120,7 +122,10 @@ func _draw_pellet() -> void:
 
 
 func _draw_score() -> void:
-	score_label.text = "Score: " + str(session.score)
+	score_label.text = (
+		"Level %d/%d   Pellets: %d/%d"
+		% [level_index + 1, LEVELS.size(), session.score, PELLET_GOAL]
+	)
 
 
 func _draw_state() -> void:
@@ -129,6 +134,8 @@ func _draw_state() -> void:
 			state_label.text = "Move to start"
 		session.GameState.PLAYING:
 			state_label.text = ""
+		session.GameState.CLEARED:
+			state_label.text = "Level cleared!\nPress Enter for the next level"
 		session.GameState.END:
 			state_label.text = "Score: " + str(session.score) + "\nPress R to Restart"
 

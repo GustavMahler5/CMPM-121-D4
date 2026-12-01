@@ -4,7 +4,7 @@
 class_name Session
 extends RefCounted
 
-enum GameState { WAITING, PLAYING, END }
+enum GameState { WAITING, PLAYING, END, CLEARED }
 enum CollisionType { NONE, PELLET, SOLID }
 
 var current_state := GameState.WAITING
@@ -14,14 +14,20 @@ var crew: Crew
 var pellet: Pellet
 var rng: RandomNumberGenerator
 var score: int
+var goal := 0
 
 
-func _init(grid_size: Vector2i, my_seed := 121) -> void:
-	board = Board.bordered(grid_size)
-	crew = Crew.new(grid_size)
+func _init(grid_size: Vector2i, my_seed := 121, level: Level = null, pellet_goal := 0) -> void:
+	if level:
+		board = level.board
+		crew = Crew.new(level.board.size, 4, level.start)
+	else:
+		board = Board.bordered(grid_size)
+		crew = Crew.new(grid_size)
 	rng = RandomNumberGenerator.new()
 	rng.seed = my_seed
 	score = 0
+	goal = pellet_goal
 	spawn_pellet()
 
 
@@ -71,6 +77,8 @@ func handle_collision(collision: CollisionType, tail: Vector2i) -> void:
 		CollisionType.PELLET:
 			crew.grow(tail)
 			score += 1
+			if goal > 0 and score >= goal:
+				current_state = GameState.CLEARED
 			spawn_pellet()
 		CollisionType.SOLID:
 			current_state = GameState.END
