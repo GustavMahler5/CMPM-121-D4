@@ -49,8 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(action):
 			session.handle_event(DIRECTIONS[action])
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
-		if session.current_state == session.GameState.END:
-			_load_level(level_index)
+		_load_level(level_index)
 	if event.is_action_pressed("ui_accept"):
 		if session.current_state == session.GameState.CLEARED:
 			_load_level((level_index + 1) % LEVELS.size())

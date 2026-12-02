@@ -12,33 +12,33 @@ and lead
 
 Two items from two different groups (see the D4 guide's "The menu" tab).
 
-| Item   | Group   | Done when (in your words)       |
-| ------ | ------- | ------------------------------- |
-| Levels in text files | Language | Three levels in `levels/` load from text through a legend; a parser test loads every level, and a test checks that every start is clear |
-| Powerups | Systems | Three powerups (Oatchi Rush, Whistle, Ultra-bitter spray), each its own class with the same interface; a fourth needs only a new file and one registry line, and each has a test |
+| Item                 | Group    | Done when (in your words)                                                                                                                                                        |
+| -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Levels in text files | Language | Three levels in `levels/` load from text through a legend; a parser test loads every level, and a test checks that every start is clear                                          |
+| Powerups             | Systems  | Three powerups (Oatchi Rush, Whistle, Ultra-bitter spray), each its own class with the same interface; a fourth needs only a new file and one registry line, and each has a test |
 
 ## Words we use
 
 Each word your project uses, what it means, and where it lives in code. A few
 are already here from the starter; keep them accurate as you change things.
 
-| Word          | Meaning                                                                               | In code                                        |
-| ------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| cell          | one square of the grid                                                                | `Vector2i`                                     |
-| session       | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd`                 |
-| tick          | one step of the rules; the crew moves one cell                                        | `Session.tick()`, `Crew.tick()`                |
-| tile kind     | what a cell is made of, such as `floor` or `wall`                                     | `Board.TILES`, `TILES` in `tools/build_art.py` |
-| piece         | one model in the kit: head, straight, turn, tail                                      | `Kit.Piece`, `PIECES` in `tools/build_art.py`  |
-| Crew          | the whole crew; Olimar, Oatchi, and the Pikmin                                        | Crew in core/crew.gd                           |
-| Pellet        | the collectables that spawn pikmin, growing the size of the crew                      | Pellet in core/pellet.gd                       |
-| Segment Color | the color assigned to each pikmin (an individual segement of the crew)                | segment_colors in app/main.gd                  |
-| level | one board read from a text file, plus the cell where the crew starts | `Level` in `core/level.gd`, `levels/*.txt` |
-| legend | which character in a level file means which tile kind | `Level.LEGEND` in `core/level.gd` |
-| goal | pellets needed to clear a level | `PELLET_GOAL` in `app/main.gd`, `Session.goal` |
-| cleared | the state after reaching the goal; Enter loads the next level | `GameState.CLEARED` in `core/session.gd` |
-| powerup | a pickup that changes the rules for a while | `Powerup` in `core/powerup.gd`, `core/powerups/` |
-| active | powerups picked up and still running | `Session.active` |
-| registry | the list of every powerup the game can spawn | `PowerupRegistry` in `core/powerups/registry.gd` |
+| Word          | Meaning                                                                               | In code                                          |
+| ------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| cell          | one square of the grid                                                                | `Vector2i`                                       |
+| session       | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd`                   |
+| tick          | one step of the rules; the crew moves one cell                                        | `Session.tick()`, `Crew.tick()`                  |
+| tile kind     | what a cell is made of, such as `floor` or `wall`                                     | `Board.TILES`, `TILES` in `tools/build_art.py`   |
+| piece         | one model in the kit: head, straight, turn, tail                                      | `Kit.Piece`, `PIECES` in `tools/build_art.py`    |
+| Crew          | the whole crew; Olimar, Oatchi, and the Pikmin                                        | Crew in core/crew.gd                             |
+| Pellet        | the collectables that spawn pikmin, growing the size of the crew                      | Pellet in core/pellet.gd                         |
+| Segment Color | the color assigned to each pikmin (an individual segement of the crew)                | segment_colors in app/main.gd                    |
+| level         | one board read from a text file, plus the cell where the crew starts                  | `Level` in `core/level.gd`, `levels/*.txt`       |
+| legend        | which character in a level file means which tile kind                                 | `Level.LEGEND` in `core/level.gd`                |
+| goal          | pellets needed to clear a level                                                       | `PELLET_GOAL` in `app/main.gd`, `Session.goal`   |
+| cleared       | the state after reaching the goal; Enter loads the next level                         | `GameState.CLEARED` in `core/session.gd`         |
+| powerup       | a pickup that changes the rules for a while                                           | `Powerup` in `core/powerup.gd`, `core/powerups/` |
+| active        | powerups picked up and still running                                                  | `Session.active`                                 |
+| registry      | the list of every powerup the game can spawn                                          | `PowerupRegistry` in `core/powerups/registry.gd` |
 
 ## Where things live
 
@@ -64,11 +64,11 @@ Each level is a text file in `levels/` (`garden.txt`, `cave.txt`, `pond.txt`),
 one character per cell. `Level.from_file()` in `core/level.gd` reads a file into
 a `Board` and a start cell.
 
-| Character | Tile kind                                    |
-| --------- | -------------------------------------------- |
-| `#`       | wall                                         |
-| `.`       | floor                                        |
-| `S`       | floor, where the crew starts (exactly one)   |
+| Character | Tile kind                                  |
+| --------- | ------------------------------------------ |
+| `#`       | wall                                       |
+| `.`       | floor                                      |
+| `S`       | floor, where the crew starts (exactly one) |
 
 A level file needs rows of equal width, walls around the edge, and floor on the
 three cells left of `S` and the one to its right, because the crew starts facing
@@ -99,11 +99,11 @@ cave.
 After each pellet there is a 40% chance a powerup appears, if none is on the
 board.
 
-| Powerup            | Effect                                                       | Spawns when             |
-| ------------------ | ------------------------------------------------------------ | ----------------------- |
-| Oatchi Rush        | the crew can pass through itself for 50 ticks; walls still end the run | any time        |
-| Whistle            | dismisses the last 3 Pikmin, never below 4                   | the crew has 7 or more  |
-| Ultra-bitter spray | the game runs at half speed for 50 ticks                     | any time                |
+| Powerup            | Effect                                                                 | Spawns when            |
+| ------------------ | ---------------------------------------------------------------------- | ---------------------- |
+| Oatchi Rush        | the crew can pass through itself for 50 ticks; walls still end the run | any time               |
+| Whistle            | dismisses the last 3 Pikmin, never below 4                             | the crew has 7 or more |
+| Ultra-bitter spray | the game runs at half speed for 50 ticks                               | any time               |
 
 None of them adds to the score, so they help the player survive without making
 the 10-pellet goal easier.
@@ -161,9 +161,9 @@ Claims about how Godot or Blender behaves, checked against the documentation for
 the versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends
 on one.
 
-| Claim                                                        | Source (link)                                                                                                      | How we checked it                                               |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Array.pick_random() for selecting random items from an array | https://docs.godotengine.org/en/4.7/classes/class_array.html?utm_source=chatgpt.com#class-array-method-pick-random | We used this to randomly assign pikmin to the body upon growing |
-| `FileAccess.get_file_as_string()` reads a whole file, and returns an empty string if it fails | https://docs.godotengine.org/en/4.7/classes/class_fileaccess.html#class-fileaccess-method-get-file-as-string | `Level.from_file()` uses it; `test_every_level_parses_without_errors` loads every level |
-| `DirAccess.get_files_at()` lists the files in a folder | https://docs.godotengine.org/en/4.7/classes/class_diraccess.html#class-diraccess-method-get-files-at | `tests/level_test.gd` uses it to find every level |
-| Non-resource files such as `.txt` must be added to an export filter to be included in the build | https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html#resource-options | Set `include_filter="levels/*"`, ran `deno task build` and `deno task preview`, and loaded the garden in the browser |
+| Claim                                                                                           | Source (link)                                                                                                      | How we checked it                                                                                                    |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Array.pick_random() for selecting random items from an array                                    | https://docs.godotengine.org/en/4.7/classes/class_array.html?utm_source=chatgpt.com#class-array-method-pick-random | We used this to randomly assign pikmin to the body upon growing                                                      |
+| `FileAccess.get_file_as_string()` reads a whole file, and returns an empty string if it fails   | https://docs.godotengine.org/en/4.7/classes/class_fileaccess.html#class-fileaccess-method-get-file-as-string       | `Level.from_file()` uses it; `test_every_level_parses_without_errors` loads every level                              |
+| `DirAccess.get_files_at()` lists the files in a folder                                          | https://docs.godotengine.org/en/4.7/classes/class_diraccess.html#class-diraccess-method-get-files-at               | `tests/level_test.gd` uses it to find every level                                                                    |
+| Non-resource files such as `.txt` must be added to an export filter to be included in the build | https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html#resource-options                      | Set `include_filter="levels/*"`, ran `deno task build` and `deno task preview`, and loaded the garden in the browser |
