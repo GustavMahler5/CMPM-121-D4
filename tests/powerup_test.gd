@@ -75,3 +75,11 @@ func test_every_powerup_has_its_own_kind() -> void:
 	var kinds := PowerupRegistry.all().map(func(p: Powerup): return p.kind())
 	for kind in kinds:
 		assert_eq(kinds.count(kind), 1)
+
+
+func test_picking_up_a_powerup_is_reported_for_one_tick() -> void:
+	var session := _playing_session()
+	session.pick_up(OatchiRush.new())
+	assert_eq(session.last_pickup.title(), "Oatchi Rush! Run through your crew")
+	session.tick()
+	assert_true(session.last_pickup == null)

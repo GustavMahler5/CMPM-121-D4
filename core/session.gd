@@ -16,6 +16,7 @@ var crew: Crew
 var pellet: Pellet
 var powerup: Powerup
 var active: Array[Powerup] = []
+var last_pickup: Powerup
 var rng: RandomNumberGenerator
 var score: int
 var goal := 0
@@ -89,6 +90,7 @@ func spawn_powerup() -> void:
 
 
 func pick_up(picked: Powerup) -> void:
+	last_pickup = picked
 	powerup = null
 	picked.apply(self)
 	picked.ticks_left = picked.duration()
@@ -142,6 +144,7 @@ func handle_collision(collision: CollisionType, tail: Vector2i) -> void:
 func tick() -> void:
 	if current_state != GameState.PLAYING:
 		return
+	last_pickup = null
 	for i in range(active.size() - 1, -1, -1):
 		active[i].ticks_left -= 1
 		if active[i].ticks_left <= 0:

@@ -6,6 +6,10 @@ func kind() -> String:
 	return "oatchi_rush"
 
 
+func title() -> String:
+	return "Oatchi Rush! Run through your crew"
+
+
 func duration() -> int:
 	return 50
 

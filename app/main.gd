@@ -13,6 +13,7 @@ const DIRECTIONS := {
 const PIKMIN_COLORS := ["pikmin_red", "pikmin_blue", "pikmin_yellow"]
 const LEVELS := ["res://levels/garden.txt", "res://levels/cave.txt", "res://levels/pond.txt"]
 const PELLET_GOAL := 10
+const PICKUP_MESSAGE_SECONDS := 2.0
 
 var segment_colors: Array[String] = []
 var session: Session
@@ -26,7 +27,9 @@ var powerup_view := MeshInstance3D.new()
 var hud := CanvasLayer.new()
 var score_label := Label.new()
 var state_label := Label.new()
+var pickup_label := Label.new()
 var _clock := 0.0
+var _pickup_timer := 0.0
 
 
 func _ready() -> void:
@@ -38,8 +41,10 @@ func _ready() -> void:
 	add_child(hud)
 	hud.add_child(score_label)
 	hud.add_child(state_label)
+	hud.add_child(pickup_label)
 	score_label.position = Vector2(20, 20)
 	state_label.position = Vector2(500, 500)
+	pickup_label.position = Vector2(400, 20)
 	_load_level(0)
 
 
@@ -60,10 +65,17 @@ func _process(delta: float) -> void:
 	while _clock >= TICK_SECONDS * session.tick_scale():
 		_clock -= TICK_SECONDS * session.tick_scale()
 		session.tick()
+		if session.last_pickup:
+			pickup_label.text = session.last_pickup.title()
+			_pickup_timer = PICKUP_MESSAGE_SECONDS
 		_draw_crew()
 		_draw_pellet()
+		_draw_powerup()
 		_draw_score()
 		_draw_state()
+	_pickup_timer -= delta
+	if _pickup_timer <= 0:
+		pickup_label.text = ""
 	_follow(delta)
 
 
@@ -79,9 +91,12 @@ func _load_level(index: int) -> void:
 	add_child(stage)
 	camera.position = _center(session.crew.body[0]) + CAMERA_OFFSET
 	_clock = 0
+	_pickup_timer = 0
+	pickup_label.text = ""
 	segment_colors.clear()
 	_draw_crew()
 	_draw_pellet()
+	_draw_powerup()
 	_draw_score()
 	_draw_state()
 

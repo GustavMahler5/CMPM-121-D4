@@ -9,6 +9,10 @@ func kind() -> String:
 	return "powerup"
 
 
+func title() -> String:
+	return kind()
+
+
 func duration() -> int:
 	return 0
 

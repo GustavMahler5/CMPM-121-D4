@@ -8,6 +8,10 @@ func kind() -> String:
 	return "whistle"
 
 
+func title() -> String:
+	return "Whistle! 3 Pikmin dismissed"
+
+
 func can_spawn(session: Session) -> bool:
 	return session.crew.body.size() >= Crew.MIN_LENGTH + DISMISSED
 
