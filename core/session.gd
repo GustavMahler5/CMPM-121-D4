@@ -8,6 +8,7 @@ enum GameState { WAITING, PLAYING, END, CLEARED }
 enum CollisionType { NONE, PELLET, POWERUP, SOLID }
 
 const POWERUP_CHANCE := 0.4
+const POWERUP_LIFETIME := 60
 
 var current_state := GameState.WAITING
 
@@ -15,6 +16,7 @@ var board: Board
 var crew: Crew
 var pellet: Pellet
 var powerup: Powerup
+var powerup_age := 0
 var active: Array[Powerup] = []
 var last_pickup: Powerup
 var rng: RandomNumberGenerator
@@ -87,6 +89,7 @@ func spawn_powerup() -> void:
 		return
 	powerup = choices[rng.randi_range(0, choices.size() - 1)]
 	powerup.position = cell
+	powerup_age = 0
 
 
 func pick_up(picked: Powerup) -> void:
@@ -145,6 +148,10 @@ func tick() -> void:
 	if current_state != GameState.PLAYING:
 		return
 	last_pickup = null
+	if powerup:
+		powerup_age += 1
+		if powerup_age > POWERUP_LIFETIME:
+			powerup = null
 	for i in range(active.size() - 1, -1, -1):
 		active[i].ticks_left -= 1
 		if active[i].ticks_left <= 0:

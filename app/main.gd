@@ -12,7 +12,7 @@ const DIRECTIONS := {
 }
 const PIKMIN_COLORS := ["pikmin_red", "pikmin_blue", "pikmin_yellow"]
 const LEVELS := ["res://levels/garden.txt", "res://levels/cave.txt", "res://levels/pond.txt"]
-const PELLET_GOAL := 10
+const PELLET_GOAL := 15
 const PICKUP_MESSAGE_SECONDS := 2.0
 
 var segment_colors: Array[String] = []
