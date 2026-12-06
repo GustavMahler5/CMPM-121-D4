@@ -1,9 +1,27 @@
-# D4 dev starter (proof of concept)
+# Pikmin Snake
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with
-the same task habits as D3. The dragon moves and turns; food, growth, and
-collisions are yours to add, in `core/session.gd`.
+A Pikmin-inspired 3D Snake game developed using Godot, GDScript, and Blender. Play as Captain Olimar and collect pellets to grow your crew and unlock new levels!
 
+## Play the Game -> https://gustavmahler5.github.io/CMPM-121-D4/
+<img width="1426" height="707" alt="image" src="https://github.com/user-attachments/assets/309da1d8-6764-4ea5-b26d-b769db8384cd" />
+
+## How to play
+Arrow Keys -> Move  
+R -> Restart Level  
+Enter -> Continue to Next Level
+
+## Adding a Tile Kind
+
+1. Define the new tile kind and its properties in Board.TILES in core/board.gd.
+2. Create a corresponding model builder in tools/build_art.py.
+3. Register the builder in the TILES dictionary using the same tile name.
+4. Update the board or level data to include the new tile.
+5. Run deno task art to regenerate the assets.
+6. Run deno task kit to inspect the model.
+7. Run deno task ci to verify that the project passes its checks.
+
+
+## Scripts
 | You want to                          | Run                  | What happens                                                                                                               |
 | ------------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Get the tools                        | `deno task setup`    | Downloads pinned Godot 4.7.2 and only its web export template into `.tools/`                                               |
@@ -182,3 +200,7 @@ On Linux (Debian, Ubuntu, Chromebook), install what minimal systems lack:
 
 Run `deno task doctor` to try every step and print a report of what works on
 your computer.
+
+## Acknowledgments
+
+Inspired by Nintendo's Pikmin Series. Created as a class project for CMPM 121 at UC Santa Cruz.
