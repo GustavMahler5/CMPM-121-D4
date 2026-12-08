@@ -54,6 +54,7 @@ func test_whistle_only_spawns_with_a_long_crew() -> void:
 	session.crew = Crew.new(Vector2i(20, 20), 7)
 	assert_true(Whistle.new().can_spawn(session))
 
+
 func test_whistle_can_spawn_with_a_long_crew() -> void:
 	var kinds := []
 	for i in 50:
@@ -62,11 +63,13 @@ func test_whistle_can_spawn_with_a_long_crew() -> void:
 		session.spawn_powerup()
 		kinds.append(session.powerup.kind())
 
+
 func test_ultra_bitter_spray_slows_the_game() -> void:
 	var session := _playing_session()
 	assert_almost_eq(session.tick_scale(), 1.0)
 	session.pick_up(UltraBitterSpray.new())
 	assert_almost_eq(session.tick_scale(), 2.0)
+
 
 func test_powerup_never_spawns_on_the_crew_a_wall_or_the_pellet() -> void:
 	for i in 200:
